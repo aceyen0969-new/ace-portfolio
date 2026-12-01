@@ -377,3 +377,240 @@ initializeNavigation();
 initializeFooter();
 initializeProjects();
 initializeContactForm();
+
+
+const CONSOLE_LANGUAGES = [
+  {
+    filename: "index.html",
+    label: "HTML5",
+    lines: [
+      '<span class="code-purple">&lt;main</span> <span class="code-blue">class</span>=<span class="code-green">"portfolio"</span><span class="code-purple">&gt;</span>',
+      '  <span class="code-purple">&lt;h1&gt;</span><span class="code-yellow">Hello, world.</span><span class="code-purple">&lt;/h1&gt;</span>',
+      '  <span class="code-purple">&lt;p&gt;</span>Ideas into reality.<span class="code-purple">&lt;/p&gt;</span>',
+      '  <span class="code-purple">&lt;button</span> <span class="code-blue">type</span>=<span class="code-green">"button"</span><span class="code-purple">&gt;</span>',
+      '    Explore projects',
+      '  <span class="code-purple">&lt;/button&gt;</span>',
+      '<span class="code-purple">&lt;/main&gt;</span>'
+    ]
+  },
+  {
+    filename: "style.css",
+    label: "CSS3",
+    lines: [
+      '<span class="code-yellow">.portfolio</span> {',
+      '  <span class="code-blue">display</span>: <span class="code-green">grid</span>;',
+      '  <span class="code-blue">min-height</span>: <span class="code-orange">100vh</span>;',
+      '  <span class="code-blue">place-items</span>: <span class="code-green">center</span>;',
+      '  <span class="code-blue">color</span>: <span class="code-green">#eafaff</span>;',
+      '  <span class="code-blue">background</span>: <span class="code-green">#08111b</span>;',
+      '}'
+    ]
+  },
+  {
+    filename: "app.js",
+    label: "JavaScript",
+    lines: [
+      '<span class="code-purple">const</span> <span class="code-yellow">developer</span> = {',
+      '  name: <span class="code-green">"Ace"</span>,',
+      '  mindset: <span class="code-green">"keep building"</span>,',
+      '  skills: [<span class="code-green">"JS"</span>, <span class="code-green">"Python"</span>]',
+      '};',
+      '',
+      '<span class="code-purple">function</span> <span class="code-blue">create</span>() {',
+      '  <span class="code-purple">return</span> developer.skills;',
+      '}'
+    ]
+  },
+  {
+    filename: "app.ts",
+    label: "TypeScript",
+    lines: [
+      '<span class="code-purple">type</span> <span class="code-yellow">Project</span> = {',
+      '  name: <span class="code-blue">string</span>;',
+      '  status: <span class="code-blue">"building"</span> | <span class="code-blue">"shipped"</span>;',
+      '};',
+      '',
+      '<span class="code-purple">const</span> project: <span class="code-yellow">Project</span> = {',
+      '  name: <span class="code-green">"ACE Portfolio"</span>,',
+      '  status: <span class="code-green">"building"</span>'
+      ,'};'
+    ]
+  },
+  {
+    filename: "developer.py",
+    label: "Python 3",
+    lines: [
+      '<span class="code-purple">class</span> <span class="code-yellow">Developer</span>:',
+      '    <span class="code-purple">def</span> <span class="code-blue">__init__</span>(self):',
+      '        self.name = <span class="code-green">"Ace"</span>',
+      '        self.level = <span class="code-green">"building"</span>',
+      '        self.curiosity = <span class="code-orange">True</span>',
+      '',
+      '    <span class="code-purple">def</span> <span class="code-blue">keep_learning</span>(self):',
+      '        self.build_projects()',
+      '        self.get_better()'
+    ]
+  },
+  {
+    filename: "Main.java",
+    label: "Java",
+    lines: [
+      '<span class="code-purple">public class</span> <span class="code-yellow">Developer</span> {',
+      '  <span class="code-purple">public static void</span> <span class="code-blue">main</span>(String[] args) {',
+      '    String name = <span class="code-green">"Ace"</span>;',
+      '    <span class="code-purple">boolean</span> learning = <span class="code-orange">true</span>;',
+      '',
+      '    System.out.println(',
+      '      <span class="code-green">"Keep building, "</span> + name);',
+      '  }',
+      '}'
+    ]
+  },
+  {
+    filename: "main.cpp",
+    label: "C++",
+    lines: [
+      '<span class="code-purple">#include</span> <span class="code-green">&lt;iostream&gt;</span>',
+      '',
+      '<span class="code-purple">int</span> <span class="code-blue">main</span>() {',
+      '  std::string name = <span class="code-green">"Ace"</span>;',
+      '  std::cout &lt;&lt; <span class="code-green">"Hello, "</span>',
+      '            &lt;&lt; name &lt;&lt; <span class="code-green">"!"</span>;',
+      '  <span class="code-purple">return</span> <span class="code-orange">0</span>;',
+      '}'
+    ]
+  },
+  {
+    filename: "Program.cs",
+    label: "C#",
+    lines: [
+      '<span class="code-purple">using</span> System;',
+      '',
+      '<span class="code-purple">class</span> <span class="code-yellow">Program</span> {',
+      '  <span class="code-purple">static void</span> <span class="code-blue">Main</span>() {',
+      '    <span class="code-purple">var</span> goal = <span class="code-green">"Build useful things"</span>;',
+      '    Console.WriteLine(goal);',
+      '  }',
+      '}'
+    ]
+  },
+  {
+    filename: "server.go",
+    label: "Go",
+    lines: [
+      '<span class="code-purple">package</span> main',
+      '',
+      '<span class="code-purple">import</span> <span class="code-green">"fmt"</span>',
+      '',
+      '<span class="code-purple">func</span> <span class="code-blue">main</span>() {',
+      '  message := <span class="code-green">"Keep creating."</span>',
+      '  fmt.Println(message)',
+      '}'
+    ]
+  },
+  {
+    filename: "main.rs",
+    label: "Rust",
+    lines: [
+      '<span class="code-purple">fn</span> <span class="code-blue">main</span>() {',
+      '  <span class="code-purple">let</span> developer = <span class="code-green">"Ace"</span>;',
+      '  <span class="code-purple">let</span> projects_built = <span class="code-orange">3</span>;',
+      '',
+      '  println!(<span class="code-green">"{} keeps building!"</span>,',
+      '           developer);',
+      '  <span class="code-purple">let _</span> = projects_built;',
+      '}'
+    ]
+  },
+  {
+    filename: "query.sql",
+    label: "SQL",
+    lines: [
+      '<span class="code-purple">SELECT</span>',
+      '  name, status, language',
+      '<span class="code-purple">FROM</span> projects',
+      '<span class="code-purple">WHERE</span> status = <span class="code-green">'building'</span>',
+      '<span class="code-purple">ORDER BY</span> updated_at <span class="code-purple">DESC</span>;',
+      '',
+      '<span class="code-orange">-- Keep the momentum going</span>'
+    ]
+  },
+  {
+    filename: "deploy.sh",
+    label: "Bash",
+    lines: [
+      '<span class="code-purple">#!/bin/bash</span>',
+      '',
+      'PROJECT=<span class="code-green">"ace-portfolio"</span>',
+      'echo <span class="code-green">"Building $PROJECT..."</span>',
+      '',
+      '<span class="code-purple">if</span> [ -d <span class="code-green">"static"</span> ]; <span class="code-purple">then</span>',
+      '  echo <span class="code-green">"Assets ready."</span>',
+      '<span class="code-purple">fi</span>'
+    ]
+  }
+];
+
+function initializeCodeConsole() {
+  const consoleElement = document.querySelector(".code-window");
+  const codeElement = document.querySelector("#console-code");
+  const filenameElement = document.querySelector("#console-filename");
+  const languageElement = document.querySelector("#console-language");
+
+  if (!consoleElement || !codeElement || !filenameElement || !languageElement) {
+    return;
+  }
+
+  let activeIndex = 4;
+  let rotationTimer;
+
+  const renderLanguage = (index) => {
+    const language = CONSOLE_LANGUAGES[index];
+    codeElement.classList.add("is-changing");
+
+    window.setTimeout(() => {
+      filenameElement.textContent = language.filename;
+      languageElement.textContent = language.label;
+      consoleElement.setAttribute("aria-label", language.label + " code editor");
+      codeElement.innerHTML = language.lines.map((line, lineIndex) => {
+        const number = String(lineIndex + 1).padStart(2, "0");
+        return '<div><span class="line-number">' + number + '</span>' +
+          (line || "&nbsp;") +
+          (lineIndex === language.lines.length - 1 ? '<span class="cursor"></span>' : "") +
+          '</div>';
+      }).join("");
+      codeElement.classList.remove("is-changing");
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 260);
+  };
+
+  const startRotation = () => {
+    if (rotationTimer || document.hidden) {
+      return;
+    }
+
+    rotationTimer = window.setInterval(() => {
+      activeIndex = (activeIndex + 1) % CONSOLE_LANGUAGES.length;
+      renderLanguage(activeIndex);
+    }, 3600);
+  };
+
+  const stopRotation = () => {
+    if (rotationTimer) {
+      window.clearInterval(rotationTimer);
+      rotationTimer = null;
+    }
+  };
+
+  renderLanguage(activeIndex);
+  startRotation();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopRotation();
+    } else {
+      startRotation();
+    }
+  });
+}
+
+initializeCodeConsole();
