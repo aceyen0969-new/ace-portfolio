@@ -529,7 +529,7 @@ const CONSOLE_LANGUAGES = [
       '<span class="code-purple">SELECT</span>',
       '  name, status, language',
       '<span class="code-purple">FROM</span> projects',
-      '<span class="code-purple">WHERE</span> status = <span class="code-green">'building'</span>',
+      '<span class="code-purple">WHERE</span> status = <span class="code-green">&quot;building&quot;</span>',
       '<span class="code-purple">ORDER BY</span> updated_at <span class="code-purple">DESC</span>;',
       '',
       '<span class="code-orange">-- Keep the momentum going</span>'
