@@ -3028,3 +3028,120 @@ textarea:focus-visible {
     animation: none;
   }
 }
+
+
+/* About ambient thermal-tech environment */
+.about {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-block: 1px solid rgba(125, 211, 252, 0.1);
+  background:
+    linear-gradient(180deg, rgba(9, 15, 23, 0.96), rgba(11, 16, 24, 0.985) 48%, rgba(12, 16, 22, 0.97));
+}
+
+.about::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.035) 1px, transparent 1px),
+    radial-gradient(ellipse at 13% 20%, rgba(56, 189, 248, 0.17), transparent 34%),
+    radial-gradient(ellipse at 88% 34%, rgba(251, 146, 60, 0.13), transparent 32%),
+    radial-gradient(ellipse at 52% 100%, rgba(163, 230, 53, 0.065), transparent 42%);
+  background-size: 46px 46px, 46px 46px, auto, auto, auto;
+  content: "";
+  opacity: 0.9;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, transparent 0%, black 12%, black 82%, transparent 100%);
+}
+
+.about::after {
+  position: absolute;
+  z-index: -1;
+  top: 9%;
+  right: -190px;
+  width: 520px;
+  height: 520px;
+  border: 1px solid rgba(56, 189, 248, 0.075);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 42px rgba(56, 189, 248, 0.018),
+    0 0 0 88px rgba(56, 189, 248, 0.014),
+    0 0 100px rgba(56, 189, 248, 0.07);
+  content: "";
+  pointer-events: none;
+}
+
+.about > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.about-intro {
+  position: relative;
+}
+
+.about-copy::before {
+  position: absolute;
+  top: -68px;
+  left: -85px;
+  z-index: -1;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.09);
+  content: "";
+  filter: blur(75px);
+  pointer-events: none;
+}
+
+.developer-panel {
+  box-shadow:
+    0 22px 65px rgba(0, 0, 0, 0.24),
+    0 0 55px rgba(56, 189, 248, 0.075),
+    inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.about .info-card {
+  border-color: rgba(125, 211, 252, 0.13);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.13);
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.about .info-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(56, 189, 248, 0.32);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.2), 0 0 28px rgba(56, 189, 248, 0.07);
+}
+
+@media (max-width: 650px) {
+  .about::before {
+    background-size: 34px 34px, 34px 34px, auto, auto, auto;
+    opacity: 0.72;
+  }
+
+  .about::after {
+    top: 23%;
+    right: -310px;
+    width: 430px;
+    height: 430px;
+  }
+
+  .about-copy::before {
+    left: -130px;
+    width: 240px;
+    height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about .info-card {
+    transition: none;
+  }
+
+  .about .info-card:hover {
+    transform: none;
+  }
+}
