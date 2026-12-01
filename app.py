@@ -1,6 +1,8 @@
+import hashlib
 import html
 import os
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
@@ -8,9 +10,25 @@ from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
 import requests
 import resend
 from flask import Flask, jsonify, request, send_from_directory
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__, static_folder="static", static_url_path="")
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=[],
+    storage_uri="memory://",
+    headers_enabled=True,
+)
+
+_recent_contact_submissions = {}
+_contact_submission_lock = threading.Lock()
+CONTACT_DUPLICATE_WINDOW_SECONDS = 300
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 GITHUB_USERNAME = "aceyen0969-new"
@@ -386,6 +404,8 @@ def projects():
 
 
 @app.post("/api/contact")
+@limiter.limit("3 per 10 minutes")
+@limiter.limit("10 per day")
 def contact():
     if not request.is_json:
         return jsonify({"error": "Please submit a valid form."}), 415
@@ -414,11 +434,34 @@ def contact():
     if len(message) > 3000:
         return jsonify({"error": "Your message is too long."}), 400
 
+    submission_fingerprint = hashlib.sha256(
+        f"{name.casefold()}|{sender_email.casefold()}|{message.casefold()}".encode("utf-8")
+    ).hexdigest()
+    current_time = time.time()
+
+    with _contact_submission_lock:
+        expired = [
+            fingerprint
+            for fingerprint, submitted_at in _recent_contact_submissions.items()
+            if current_time - submitted_at >= CONTACT_DUPLICATE_WINDOW_SECONDS
+        ]
+        for fingerprint in expired:
+            _recent_contact_submissions.pop(fingerprint, None)
+
+        if submission_fingerprint in _recent_contact_submissions:
+            return jsonify({
+                "error": "This message was already submitted. Please wait a few minutes before sending it again."
+            }), 429
+
+        _recent_contact_submissions[submission_fingerprint] = current_time
+
     api_key = os.environ.get("RESEND_API_KEY")
     recipient = os.environ.get("CONTACT_RECEIVER_EMAIL")
     sender = os.environ.get("RESEND_FROM_EMAIL")
 
     if not api_key or not recipient or not sender:
+        with _contact_submission_lock:
+            _recent_contact_submissions.pop(submission_fingerprint, None)
         app.logger.error("Email service environment variables are missing.")
         return jsonify({
             "error": "The contact service is not configured yet. Please try again later."
@@ -451,6 +494,8 @@ def contact():
     try:
         resend.Emails.send(email_payload)
     except Exception:
+        with _contact_submission_lock:
+            _recent_contact_submissions.pop(submission_fingerprint, None)
         app.logger.exception("Resend failed to deliver a contact message.")
         return jsonify({
             "error": "Your message could not be sent right now. Please try again later."
@@ -460,6 +505,13 @@ def contact():
         "success": True,
         "message": "Your message was sent successfully."
     }), 200
+
+
+@app.errorhandler(429)
+def rate_limit_exceeded(_error):
+    return jsonify({
+        "error": "Too many contact attempts. Please wait before trying again."
+    }), 429
 
 
 @app.errorhandler(413)
