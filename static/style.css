@@ -2033,3 +2033,26 @@ textarea:focus-visible {
     animation-duration: 9.5s, 16s;
   }
 }
+
+
+/* Center the hero message and primary actions */
+.hero > .hero-content {
+  text-align: center;
+}
+
+.hero .eyebrow {
+  justify-content: center;
+}
+
+.hero h1,
+.hero-description {
+  margin-inline: auto;
+}
+
+.hero-actions {
+  justify-content: center;
+}
+
+.hero-meta {
+  justify-content: center;
+}
