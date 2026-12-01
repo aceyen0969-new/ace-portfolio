@@ -2647,3 +2647,45 @@ textarea:focus-visible {
     height: 30px;
   }
 }
+
+
+/* Smooth transitions for the rotating multi-language console */
+#console-code {
+  min-height: 218px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+#console-code.is-changing {
+  opacity: 0;
+  transform: translateY(7px);
+}
+
+#console-code > div {
+  min-height: 1.65em;
+}
+
+#console-code .line-number {
+  user-select: none;
+}
+
+.window-file,
+#console-language {
+  transition: color 220ms ease;
+}
+
+@media (max-width: 650px) {
+  #console-code {
+    min-height: 190px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #console-code,
+  .window-file,
+  #console-language {
+    transition: none;
+  }
+}
