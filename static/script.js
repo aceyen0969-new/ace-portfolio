@@ -614,3 +614,181 @@ function initializeCodeConsole() {
 }
 
 initializeCodeConsole();
+
+
+const QUASAR_CONFIG = {
+  endpoint: "https://quasar-website-preview.onrender.com/api/website-chat"
+};
+
+function initializeQuasarChat() {
+  const launcher = document.querySelector("#quasar-launcher");
+  const panel = document.querySelector("#quasar-panel");
+  const closeButton = document.querySelector("#quasar-close");
+  const form = document.querySelector("#quasar-form");
+  const input = document.querySelector("#quasar-input");
+  const sendButton = document.querySelector("#quasar-send");
+  const messages = document.querySelector("#quasar-messages");
+  const suggestions = document.querySelector("#quasar-suggestions");
+
+  if (!launcher || !panel || !form || !input || !messages || !sendButton) {
+    return;
+  }
+
+  let conversationId = null;
+  let isSending = false;
+
+  const setOpen = (open) => {
+    panel.classList.toggle("is-open", open);
+    panel.setAttribute("aria-hidden", String(!open));
+    launcher.setAttribute("aria-expanded", String(open));
+    launcher.setAttribute("aria-label", open ? "Close chat with Quasar" : "Open chat with Quasar");
+
+    if (open) {
+      window.setTimeout(() => input.focus(), 180);
+    } else {
+      launcher.focus();
+    }
+  };
+
+  const scrollToLatest = () => {
+    messages.scrollTop = messages.scrollHeight;
+  };
+
+  const addMessage = (text, role) => {
+    const message = document.createElement("div");
+    message.className = "quasar-message " +
+      (role === "user" ? "quasar-message-user" : "quasar-message-assistant");
+
+    if (role !== "user") {
+      const avatar = document.createElement("span");
+      avatar.className = "quasar-message-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = "Q";
+      message.append(avatar);
+    }
+
+    const bubble = document.createElement("div");
+    bubble.className = "quasar-bubble";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = text;
+    bubble.append(paragraph);
+    message.append(bubble);
+    messages.append(message);
+    scrollToLatest();
+    return message;
+  };
+
+  const setSending = (sending) => {
+    isSending = sending;
+    sendButton.disabled = sending;
+    input.disabled = sending;
+    form.classList.toggle("is-sending", sending);
+  };
+
+  const sendMessage = async (rawMessage) => {
+    const message = String(rawMessage || "").trim();
+
+    if (!message || isSending || message.length > 1200) {
+      return;
+    }
+
+    if (suggestions) {
+      suggestions.remove();
+    }
+
+    addMessage(message, "user");
+    input.value = "";
+    input.style.height = "auto";
+    setSending(true);
+
+    const typing = document.createElement("div");
+    typing.className = "quasar-message quasar-message-assistant quasar-typing";
+    typing.innerHTML = '<span class="quasar-message-avatar" aria-hidden="true">Q</span><div class="quasar-bubble"><span></span><span></span><span></span></div>';
+    messages.append(typing);
+    scrollToLatest();
+
+    try {
+      const response = await fetch(QUASAR_CONFIG.endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          message,
+          conversationId
+        })
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          result.error ||
+          (response.status === 429
+            ? "You're sending messages too quickly. Please wait a moment."
+            : "Quasar couldn't respond just now. Please try again.")
+        );
+      }
+
+      if (typeof result.answer !== "string" || !result.answer.trim()) {
+        throw new Error("Quasar returned an empty response. Please try again.");
+      }
+
+      conversationId = result.conversationId || conversationId;
+      typing.remove();
+      addMessage(result.answer, "assistant");
+    } catch (error) {
+      typing.remove();
+      addMessage(
+        error.message || "Unable to reach Quasar. Please try again in a moment.",
+        "assistant"
+      );
+    } finally {
+      setSending(false);
+      input.focus();
+    }
+  };
+
+  launcher.addEventListener("click", () => {
+    setOpen(!panel.classList.contains("is-open"));
+  });
+
+  if (closeButton) {
+    closeButton.addEventListener("click", () => setOpen(false));
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    sendMessage(input.value);
+  });
+
+  input.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 112) + "px";
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  if (suggestions) {
+    suggestions.querySelectorAll("[data-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        sendMessage(button.dataset.prompt);
+      });
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && panel.classList.contains("is-open")) {
+      setOpen(false);
+    }
+  });
+}
+
+initializeQuasarChat();
+
