@@ -2056,3 +2056,125 @@ textarea:focus-visible {
 .hero-meta {
   justify-content: center;
 }
+
+
+.hero {
+  position: relative;
+  display: grid;
+  min-height: 700px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding-block: 90px;
+  isolation: isolate;
+}
+
+.hero > .hero-content {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 900px);
+  max-width: 900px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  text-align: center;
+}
+
+.hero .eyebrow,
+.hero-actions,
+.hero-meta {
+  justify-content: center;
+}
+
+.hero h1 {
+  max-width: 850px;
+  margin-inline: auto;
+  text-shadow: 0 3px 28px rgba(0, 0, 0, 0.72);
+}
+
+.hero-description {
+  max-width: 620px;
+  margin-inline: auto;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+}
+
+.hero-actions {
+  margin-top: 28px;
+}
+
+.hero-meta {
+  margin-top: 25px;
+}
+
+.hero > .code-window {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: min(760px, 82%);
+  opacity: 0.34;
+  pointer-events: none;
+  transform: translate3d(-50%, -50%, 0) rotate(-1deg) scale(1.04);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero > .code-window {
+    animation:
+      console-float 8.5s cubic-bezier(0.37, 0, 0.63, 1) infinite,
+      console-border-flow 14s ease-in-out infinite;
+  }
+
+  @keyframes console-float {
+    0%, 100% {
+      transform: translate3d(-50%, -50%, 0) rotate(-0.7deg) scale(1.04);
+    }
+    50% {
+      transform: translate3d(-50%, calc(-50% - 8px), 0) rotate(0.3deg) scale(1.045);
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    min-height: 680px;
+    padding-block: 80px;
+  }
+
+  .hero > .code-window {
+    width: min(760px, 94%);
+    opacity: 0.25;
+  }
+
+  .hero > .hero-content {
+    width: 100%;
+    padding-inline: 28px;
+  }
+}
+
+@media (max-width: 650px) {
+  .hero {
+    min-height: 690px;
+    padding-block: 70px;
+  }
+
+  .hero > .code-window {
+    width: 100%;
+    opacity: 0.2;
+  }
+
+  .hero > .hero-content {
+    padding-inline: 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(39px, 10.5vw, 56px);
+    letter-spacing: -2.2px;
+  }
+
+  .hero-actions {
+    align-items: center;
+  }
+
+  .hero-actions .button {
+    flex: 0 1 auto;
+  }
+}
