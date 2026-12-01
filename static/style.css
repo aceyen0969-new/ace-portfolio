@@ -1817,10 +1817,40 @@ textarea:focus-visible {
 }
 
 .gradient-text {
-  background: linear-gradient(105deg, #38bdf8 0%, #60a5fa 20%, #a3e635 42%, #facc15 61%, #fb923c 81%, #f16b5b 100%);
+  background: linear-gradient(
+    105deg,
+    #38bdf8 0%,
+    #60a5fa 20%,
+    #a3e635 42%,
+    #facc15 61%,
+    #fb923c 81%,
+    #f16b5b 100%
+  );
+  background-size: 250% 100%;
+  background-position: 0% 50%;
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+  animation: thermal-gradient-flow 7s ease-in-out infinite alternate;
+  will-change: background-position;
+}
+
+@keyframes thermal-gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-text {
+    animation: none;
+    background-position: 50% 50%;
+    will-change: auto;
+  }
 }
 
 .site-header {
