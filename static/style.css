@@ -2715,7 +2715,7 @@ textarea:focus-visible {
 .about-copy h2 {
   max-width: 620px;
   margin: 0;
-  font-family: var(--heading);
+  font-family: var(--font-display);
   font-size: clamp(34px, 4.3vw, 51px);
   font-weight: 700;
   letter-spacing: -2px;
@@ -2826,7 +2826,7 @@ textarea:focus-visible {
   border-radius: 14px;
   background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(251, 146, 60, 0.13));
   color: #e9f7fa;
-  font-family: var(--heading);
+  font-family: var(--font-display);
   font-size: 28px;
   font-weight: 700;
 }
@@ -2838,7 +2838,7 @@ textarea:focus-visible {
 .developer-identity h3 {
   margin: 0;
   color: var(--text);
-  font-family: var(--heading);
+  font-family: var(--font-display);
   font-size: 21px;
   letter-spacing: -0.5px;
 }
@@ -2955,7 +2955,7 @@ textarea:focus-visible {
 
 .about .info-card h3 {
   margin: 7px 0 8px;
-  font-family: var(--heading);
+  font-family: var(--font-display);
   font-size: 18px;
 }
 
