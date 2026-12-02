@@ -3632,6 +3632,37 @@ textarea:focus-visible {
 }
 
 
+.quasar-bubble .quasar-markdown-heading {
+  margin: 10px 0 6px;
+  color: #effaff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.quasar-bubble .quasar-markdown-heading:first-child {
+  margin-top: 0;
+}
+
+.quasar-bubble h1.quasar-markdown-heading {
+  font-size: 17px;
+}
+
+.quasar-bubble h2.quasar-markdown-heading {
+  font-size: 15px;
+}
+
+.quasar-bubble h3.quasar-markdown-heading {
+  font-size: 13px;
+}
+
+.quasar-bubble h4.quasar-markdown-heading,
+.quasar-bubble h5.quasar-markdown-heading,
+.quasar-bubble h6.quasar-markdown-heading {
+  font-size: 12px;
+}
+
 .quasar-bubble strong {
   color: #f1fbff;
   font-weight: 700;
