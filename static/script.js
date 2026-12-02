@@ -723,12 +723,26 @@ function initializeQuasarChat() {
 
     lines.forEach((line) => {
       const trimmed = line.trim();
+      const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
       const bulletMatch = trimmed.match(/^[-*]\s+(.+)$/);
       const orderedMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
 
       if (!trimmed) {
         flushParagraph();
         closeList();
+        return;
+      }
+
+      if (headingMatch) {
+        flushParagraph();
+        closeList();
+
+        const headingLevel = headingMatch[1].length;
+        const headingText = headingMatch[2].replace(/\s+#+\s*$/, "");
+        const heading = document.createElement("h" + headingLevel);
+        heading.className = "quasar-markdown-heading";
+        appendInlineMarkdown(heading, headingText);
+        container.append(heading);
         return;
       }
 
