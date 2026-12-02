@@ -654,6 +654,109 @@ function initializeQuasarChat() {
     messages.scrollTop = messages.scrollHeight;
   };
 
+  const appendInlineMarkdown = (parent, source) => {
+    const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^`]+\x60|\[[^\]]+\]\(https:\/\/[^\s)]+\))/g;
+    const parts = String(source).split(pattern);
+
+    parts.forEach((part) => {
+      if (!part) {
+        return;
+      }
+
+      if (part.startsWith("**") && part.endsWith("**")) {
+        const strong = document.createElement("strong");
+        strong.textContent = part.slice(2, -2);
+        parent.append(strong);
+        return;
+      }
+
+      if (part.startsWith("*") && part.endsWith("*")) {
+        const emphasis = document.createElement("em");
+        emphasis.textContent = part.slice(1, -1);
+        parent.append(emphasis);
+        return;
+      }
+
+      if (part.startsWith("`") && part.endsWith("`")) {
+        const code = document.createElement("code");
+        code.textContent = part.slice(1, -1);
+        parent.append(code);
+        return;
+      }
+
+      const linkMatch = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
+      if (linkMatch) {
+        const link = document.createElement("a");
+        link.textContent = linkMatch[1];
+        link.href = linkMatch[2];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        parent.append(link);
+        return;
+      }
+
+      parent.append(document.createTextNode(part));
+    });
+  };
+
+  const renderAssistantMarkdown = (container, source) => {
+    const lines = String(source).replace(/\r\n?/g, "\n").split("\n");
+    let paragraph = [];
+    let activeList = null;
+    let activeListType = null;
+
+    const flushParagraph = () => {
+      if (!paragraph.length) {
+        return;
+      }
+
+      const element = document.createElement("p");
+      appendInlineMarkdown(element, paragraph.join(" "));
+      container.append(element);
+      paragraph = [];
+    };
+
+    const closeList = () => {
+      activeList = null;
+      activeListType = null;
+    };
+
+    lines.forEach((line) => {
+      const trimmed = line.trim();
+      const bulletMatch = trimmed.match(/^[-*]\s+(.+)$/);
+      const orderedMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+
+      if (!trimmed) {
+        flushParagraph();
+        closeList();
+        return;
+      }
+
+      if (bulletMatch || orderedMatch) {
+        flushParagraph();
+        const listType = bulletMatch ? "ul" : "ol";
+
+        if (activeListType !== listType) {
+          closeList();
+          activeList = document.createElement(listType);
+          activeList.className = "quasar-markdown-list";
+          container.append(activeList);
+          activeListType = listType;
+        }
+
+        const item = document.createElement("li");
+        appendInlineMarkdown(item, bulletMatch ? bulletMatch[1] : orderedMatch[1]);
+        activeList.append(item);
+        return;
+      }
+
+      closeList();
+      paragraph.push(trimmed);
+    });
+
+    flushParagraph();
+  };
+
   const addMessage = (text, role) => {
     const message = document.createElement("div");
     message.className = "quasar-message " +
@@ -669,9 +772,15 @@ function initializeQuasarChat() {
 
     const bubble = document.createElement("div");
     bubble.className = "quasar-bubble";
-    const paragraph = document.createElement("p");
-    paragraph.textContent = text;
-    bubble.append(paragraph);
+
+    if (role === "user") {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+      bubble.append(paragraph);
+    } else {
+      renderAssistantMarkdown(bubble, text);
+    }
+
     message.append(bubble);
     messages.append(message);
     scrollToLatest();
