@@ -3679,3 +3679,212 @@ textarea:focus-visible {
 .quasar-bubble p + .quasar-markdown-list {
   margin-top: 8px;
 }
+
+/* ThermoGradient local tech clock */
+.tech-clock-section {
+  position: relative;
+  overflow: hidden;
+  padding-block: 76px;
+  background:
+    radial-gradient(ellipse at 12% 50%, rgba(56, 189, 248, 0.075), transparent 38%),
+    radial-gradient(ellipse at 88% 50%, rgba(251, 146, 60, 0.065), transparent 38%),
+    linear-gradient(180deg, rgba(8, 14, 22, 0.72), rgba(10, 15, 23, 0.92));
+}
+
+.tech-clock-panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 340px;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(30px, 6vw, 58px) 24px 34px;
+  border: 1px solid rgba(125, 211, 252, 0.2);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(251, 146, 60, 0.09), transparent 43%),
+    linear-gradient(145deg, rgba(17, 29, 40, 0.96), rgba(8, 15, 24, 0.98));
+  box-shadow: 0 24px 75px rgba(0, 0, 0, 0.25), inset 0 1px rgba(255, 255, 255, 0.045);
+  text-align: center;
+}
+
+.tech-clock-panel::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.035) 1px, transparent 1px);
+  background-size: 38px 38px;
+  content: "";
+  mask-image: radial-gradient(ellipse at center, black, transparent 78%);
+}
+
+.tech-clock-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  flex-direction: column;
+}
+
+.tech-clock-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tech-clock-heading .eyebrow {
+  margin: 0;
+  color: var(--thermal-cyan);
+  font-size: 9px;
+  letter-spacing: 0.17em;
+}
+
+.tech-clock-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--thermal-lime);
+  box-shadow: 0 0 13px rgba(163, 230, 53, 0.75);
+  animation: hud-pulse 2.2s ease-in-out infinite;
+}
+
+.tech-clock-content h2 {
+  margin: 15px 0 5px;
+  font-family: var(--font-display);
+  font-size: clamp(23px, 4vw, 34px);
+  letter-spacing: -1.1px;
+}
+
+.tech-clock-time {
+  display: block;
+  margin-top: 12px;
+  background: linear-gradient(105deg, var(--thermal-cyan), var(--thermal-blue), var(--thermal-lime), var(--thermal-yellow), var(--thermal-orange), var(--thermal-coral), var(--thermal-cyan));
+  background-size: 260% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-family: var(--mono);
+  font-size: clamp(48px, 10vw, 82px);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  animation: thermal-gradient-flow 7s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.13));
+}
+
+.tech-clock-date {
+  margin: 8px 0 0;
+  color: #c0d1db;
+  font-size: 13px;
+  letter-spacing: 0.025em;
+}
+
+.tech-clock-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 19px;
+  padding: 8px 12px;
+  border: 1px solid rgba(125, 211, 252, 0.16);
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.055);
+  color: #a8c9d8;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.tech-clock-location-icon {
+  color: var(--thermal-orange);
+  font-size: 13px;
+}
+
+.tech-clock-privacy {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 16px 0 0;
+  color: #8299a7;
+  font-size: 10px;
+}
+
+.tech-clock-privacy span {
+  color: var(--thermal-lime);
+}
+
+.tech-clock-orbit {
+  position: absolute;
+  z-index: 0;
+  width: 320px;
+  height: 320px;
+  border: 1px solid rgba(56, 189, 248, 0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tech-clock-orbit-one {
+  top: -220px;
+  left: -125px;
+  box-shadow: 0 0 0 35px rgba(56, 189, 248, 0.018), 0 0 80px rgba(56, 189, 248, 0.08);
+}
+
+.tech-clock-orbit-two {
+  right: -170px;
+  bottom: -255px;
+  border-color: rgba(251, 146, 60, 0.1);
+  box-shadow: 0 0 0 38px rgba(251, 146, 60, 0.018), 0 0 80px rgba(251, 146, 60, 0.06);
+}
+
+.tech-clock-decoration {
+  position: absolute;
+  right: 22px;
+  bottom: 17px;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(145, 171, 185, 0.55);
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 0.12em;
+}
+
+.tech-clock-decoration-line {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(163, 230, 53, 0.2), rgba(251, 146, 60, 0.2));
+}
+
+@media (max-width: 600px) {
+  .tech-clock-section {
+    padding-block: 52px;
+  }
+
+  .tech-clock-panel {
+    min-height: 310px;
+    padding-inline: 15px;
+    border-radius: 17px;
+  }
+
+  .tech-clock-time {
+    letter-spacing: -0.08em;
+  }
+
+  .tech-clock-decoration {
+    right: 13px;
+    left: 13px;
+    gap: 7px;
+    font-size: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-clock-indicator,
+  .tech-clock-time {
+    animation: none;
+  }
+}
