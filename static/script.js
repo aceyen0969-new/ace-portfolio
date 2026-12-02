@@ -901,63 +901,25 @@ function initializeQuasarChat() {
 
 initializeQuasarChat();
 
+
 function initializeTechClock() {
   const timeElement = document.querySelector("#tech-clock-time");
   const dateElement = document.querySelector("#tech-clock-date");
-  const zoneElement = document.querySelector("#tech-clock-zone");
 
-  if (!timeElement || !dateElement || !zoneElement) {
+  if (!timeElement || !dateElement) {
     return;
   }
 
-  let timezone = "UTC";
+  const timeFormatter = new Intl.DateTimeFormat(undefined, {
+    hour: "numeric",
+    minute: "2-digit"
+  });
 
-  try {
-    timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  } catch {
-    timezone = "UTC";
-  }
-
-  const timezoneParts = timezone.split("/");
-  const locationName = (timezoneParts[timezoneParts.length - 1] || "UTC")
-    .replace(/_/g, " ");
-
-  let timeFormatter;
-  let dateFormatter;
-
-  try {
-    timeFormatter = new Intl.DateTimeFormat(undefined, {
-      timeZone: timezone,
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit"
-    });
-
-    dateFormatter = new Intl.DateTimeFormat(undefined, {
-      timeZone: timezone,
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    });
-  } catch {
-    timezone = "UTC";
-    timeFormatter = new Intl.DateTimeFormat(undefined, {
-      timeZone: "UTC",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit"
-    });
-    dateFormatter = new Intl.DateTimeFormat(undefined, {
-      timeZone: "UTC",
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    });
-  }
-
-  zoneElement.textContent = `${locationName} · ${timezone}`;
+  const dateFormatter = new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  });
 
   const updateClock = () => {
     const now = new Date();
@@ -967,7 +929,7 @@ function initializeTechClock() {
   };
 
   updateClock();
-  window.setInterval(updateClock, 1000);
+  window.setInterval(updateClock, 15000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       updateClock();
