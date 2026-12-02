@@ -3630,3 +3630,52 @@ textarea:focus-visible {
     transform: none;
   }
 }
+
+
+.quasar-bubble strong {
+  color: #f1fbff;
+  font-weight: 700;
+}
+
+.quasar-bubble em {
+  color: #d8f0fa;
+  font-style: italic;
+}
+
+.quasar-bubble code {
+  padding: 2px 5px;
+  border: 1px solid rgba(125,211,252,.16);
+  border-radius: 5px;
+  background: rgba(4,13,22,.55);
+  color: #a9e7ff;
+  font-family: var(--font-mono, monospace);
+  font-size: .94em;
+}
+
+.quasar-bubble a {
+  color: #7dd3fc;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.quasar-bubble a:hover {
+  color: #bae6fd;
+}
+
+.quasar-bubble .quasar-markdown-list {
+  margin: 7px 0;
+  padding-left: 20px;
+}
+
+.quasar-bubble .quasar-markdown-list li {
+  padding-left: 3px;
+}
+
+.quasar-bubble .quasar-markdown-list li + li {
+  margin-top: 4px;
+}
+
+.quasar-bubble .quasar-markdown-list + p,
+.quasar-bubble p + .quasar-markdown-list {
+  margin-top: 8px;
+}
