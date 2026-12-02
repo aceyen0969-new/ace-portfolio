@@ -22,6 +22,10 @@
       <a class="logo" href="#home" aria-label="ace.portfolio home">
         ace<span>.</span>portfolio
       </a>
+      <div class="nav-clock" aria-label="Your local time">
+        <time id="tech-clock-time" aria-label="Local time">--:--</time>
+        <span id="tech-clock-date">Loading date</span>
+      </div>
 
       <button
         class="menu-toggle"
@@ -139,37 +143,6 @@
     </div>
   </div>
 </section>
-
-    <section class="tech-clock-section section" id="local-time" aria-labelledby="tech-clock-title">
-      <div class="container">
-        <div class="tech-clock-panel">
-          <div class="tech-clock-orbit tech-clock-orbit-one" aria-hidden="true"></div>
-          <div class="tech-clock-orbit tech-clock-orbit-two" aria-hidden="true"></div>
-          <div class="tech-clock-content">
-            <div class="tech-clock-heading">
-              <span class="tech-clock-indicator" aria-hidden="true"></span>
-              <p class="eyebrow">LOCAL SYSTEM TIME</p>
-            </div>
-            <h2 id="tech-clock-title">Your time, <span class="gradient-text">your timezone.</span></h2>
-            <time class="tech-clock-time" id="tech-clock-time" aria-label="Your local time">--:--:--</time>
-            <p class="tech-clock-date" id="tech-clock-date">Detecting local date...</p>
-            <div class="tech-clock-location">
-              <span class="tech-clock-location-icon" aria-hidden="true">&#9678;</span>
-              <span id="tech-clock-zone">Detecting browser timezone...</span>
-            </div>
-            <p class="tech-clock-privacy">
-              <span aria-hidden="true">&#10003;</span>
-              Runs in your browser. No GPS or location data is sent.
-            </p>
-          </div>
-          <div class="tech-clock-decoration" aria-hidden="true">
-            <span>THERMOGRADIENT / 01</span>
-            <span class="tech-clock-decoration-line"></span>
-            <span>TIME SYNCHRONIZED</span>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <section class="about section" id="about">
       <div class="container">
