@@ -614,3 +614,341 @@ function initializeCodeConsole() {
 }
 
 initializeCodeConsole();
+
+
+const QUASAR_CONFIG = {
+  endpoint: "https://quasar-website-preview.onrender.com/api/website-chat"
+};
+
+function initializeQuasarChat() {
+  const launcher = document.querySelector("#quasar-launcher");
+  const panel = document.querySelector("#quasar-panel");
+  const closeButton = document.querySelector("#quasar-close");
+  const form = document.querySelector("#quasar-form");
+  const input = document.querySelector("#quasar-input");
+  const sendButton = document.querySelector("#quasar-send");
+  const messages = document.querySelector("#quasar-messages");
+  const suggestions = document.querySelector("#quasar-suggestions");
+
+  if (!launcher || !panel || !form || !input || !messages || !sendButton) {
+    return;
+  }
+
+  let conversationId = null;
+  let isSending = false;
+
+  const setOpen = (open) => {
+    panel.classList.toggle("is-open", open);
+    panel.setAttribute("aria-hidden", String(!open));
+    launcher.setAttribute("aria-expanded", String(open));
+    launcher.setAttribute("aria-label", open ? "Close chat with Quasar" : "Open chat with Quasar");
+
+    if (open) {
+      window.setTimeout(() => input.focus(), 180);
+    } else {
+      launcher.focus();
+    }
+  };
+
+  const scrollToLatest = () => {
+    messages.scrollTop = messages.scrollHeight;
+  };
+
+  const appendInlineMarkdown = (parent, source) => {
+    const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^`]+\x60|\[[^\]]+\]\(https:\/\/[^\s)]+\))/g;
+    const parts = String(source).split(pattern);
+
+    parts.forEach((part) => {
+      if (!part) {
+        return;
+      }
+
+      if (part.startsWith("**") && part.endsWith("**")) {
+        const strong = document.createElement("strong");
+        strong.textContent = part.slice(2, -2);
+        parent.append(strong);
+        return;
+      }
+
+      if (part.startsWith("*") && part.endsWith("*")) {
+        const emphasis = document.createElement("em");
+        emphasis.textContent = part.slice(1, -1);
+        parent.append(emphasis);
+        return;
+      }
+
+      if (part.startsWith("`") && part.endsWith("`")) {
+        const code = document.createElement("code");
+        code.textContent = part.slice(1, -1);
+        parent.append(code);
+        return;
+      }
+
+      const linkMatch = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
+      if (linkMatch) {
+        const link = document.createElement("a");
+        link.textContent = linkMatch[1];
+        link.href = linkMatch[2];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        parent.append(link);
+        return;
+      }
+
+      parent.append(document.createTextNode(part));
+    });
+  };
+
+  const renderAssistantMarkdown = (container, source) => {
+    const lines = String(source).replace(/\r\n?/g, "\n").split("\n");
+    let paragraph = [];
+    let activeList = null;
+    let activeListType = null;
+
+    const flushParagraph = () => {
+      if (!paragraph.length) {
+        return;
+      }
+
+      const element = document.createElement("p");
+      appendInlineMarkdown(element, paragraph.join(" "));
+      container.append(element);
+      paragraph = [];
+    };
+
+    const closeList = () => {
+      activeList = null;
+      activeListType = null;
+    };
+
+    lines.forEach((line) => {
+      const trimmed = line.trim();
+      const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
+      const bulletMatch = trimmed.match(/^[-*]\s+(.+)$/);
+      const orderedMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+
+      if (!trimmed) {
+        flushParagraph();
+        closeList();
+        return;
+      }
+
+      if (headingMatch) {
+        flushParagraph();
+        closeList();
+
+        const headingLevel = headingMatch[1].length;
+        const headingText = headingMatch[2].replace(/\s+#+\s*$/, "");
+        const heading = document.createElement("h" + headingLevel);
+        heading.className = "quasar-markdown-heading";
+        appendInlineMarkdown(heading, headingText);
+        container.append(heading);
+        return;
+      }
+
+      if (bulletMatch || orderedMatch) {
+        flushParagraph();
+        const listType = bulletMatch ? "ul" : "ol";
+
+        if (activeListType !== listType) {
+          closeList();
+          activeList = document.createElement(listType);
+          activeList.className = "quasar-markdown-list";
+          container.append(activeList);
+          activeListType = listType;
+        }
+
+        const item = document.createElement("li");
+        appendInlineMarkdown(item, bulletMatch ? bulletMatch[1] : orderedMatch[1]);
+        activeList.append(item);
+        return;
+      }
+
+      closeList();
+      paragraph.push(trimmed);
+    });
+
+    flushParagraph();
+  };
+
+  const addMessage = (text, role) => {
+    const message = document.createElement("div");
+    message.className = "quasar-message " +
+      (role === "user" ? "quasar-message-user" : "quasar-message-assistant");
+
+    if (role !== "user") {
+      const avatar = document.createElement("span");
+      avatar.className = "quasar-message-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = "Q";
+      message.append(avatar);
+    }
+
+    const bubble = document.createElement("div");
+    bubble.className = "quasar-bubble";
+
+    if (role === "user") {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+      bubble.append(paragraph);
+    } else {
+      renderAssistantMarkdown(bubble, text);
+    }
+
+    message.append(bubble);
+    messages.append(message);
+    scrollToLatest();
+    return message;
+  };
+
+  const setSending = (sending) => {
+    isSending = sending;
+    sendButton.disabled = sending;
+    input.disabled = sending;
+    form.classList.toggle("is-sending", sending);
+  };
+
+  const sendMessage = async (rawMessage) => {
+    const message = String(rawMessage || "").trim();
+
+    if (!message || isSending || message.length > 1200) {
+      return;
+    }
+
+    if (suggestions) {
+      suggestions.remove();
+    }
+
+    addMessage(message, "user");
+    input.value = "";
+    input.style.height = "auto";
+    setSending(true);
+
+    const typing = document.createElement("div");
+    typing.className = "quasar-message quasar-message-assistant quasar-typing";
+    typing.innerHTML = '<span class="quasar-message-avatar" aria-hidden="true">Q</span><div class="quasar-bubble"><span></span><span></span><span></span></div>';
+    messages.append(typing);
+    scrollToLatest();
+
+    try {
+      const response = await fetch(QUASAR_CONFIG.endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          message,
+          conversationId
+        })
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          result.error ||
+          (response.status === 429
+            ? "You're sending messages too quickly. Please wait a moment."
+            : "Quasar couldn't respond just now. Please try again.")
+        );
+      }
+
+      if (typeof result.answer !== "string" || !result.answer.trim()) {
+        throw new Error("Quasar returned an empty response. Please try again.");
+      }
+
+      conversationId = result.conversationId || conversationId;
+      typing.remove();
+      addMessage(result.answer, "assistant");
+    } catch (error) {
+      typing.remove();
+      addMessage(
+        error.message || "Unable to reach Quasar. Please try again in a moment.",
+        "assistant"
+      );
+    } finally {
+      setSending(false);
+      input.focus();
+    }
+  };
+
+  launcher.addEventListener("click", () => {
+    setOpen(!panel.classList.contains("is-open"));
+  });
+
+  if (closeButton) {
+    closeButton.addEventListener("click", () => setOpen(false));
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    sendMessage(input.value);
+  });
+
+  input.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 112) + "px";
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  if (suggestions) {
+    suggestions.querySelectorAll("[data-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        sendMessage(button.dataset.prompt);
+      });
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && panel.classList.contains("is-open")) {
+      setOpen(false);
+    }
+  });
+}
+
+initializeQuasarChat();
+
+
+function initializeTechClock() {
+  const timeElement = document.querySelector("#tech-clock-time");
+  const dateElement = document.querySelector("#tech-clock-date");
+
+  if (!timeElement || !dateElement) {
+    return;
+  }
+
+  const timeFormatter = new Intl.DateTimeFormat(undefined, {
+    hour: "numeric",
+    minute: "2-digit"
+  });
+
+  const dateFormatter = new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  });
+
+  const updateClock = () => {
+    const now = new Date();
+    timeElement.dateTime = now.toISOString();
+    timeElement.textContent = timeFormatter.format(now);
+    dateElement.textContent = dateFormatter.format(now);
+  };
+
+  updateClock();
+  window.setInterval(updateClock, 15000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      updateClock();
+    }
+  });
+}
+
+initializeTechClock();

@@ -22,6 +22,10 @@
       <a class="logo" href="#home" aria-label="ace.portfolio home">
         ace<span>.</span>portfolio
       </a>
+      <div class="nav-clock" aria-label="Your local time">
+        <time id="tech-clock-time" aria-label="Local time">--:--</time>
+        <span id="tech-clock-date">Loading date</span>
+      </div>
 
       <button
         class="menu-toggle"
@@ -544,6 +548,53 @@
       </div>
     </section>
   </main>
+
+
+  <section class="quasar-widget" aria-label="Chat with Quasar">
+    <button class="quasar-launcher" id="quasar-launcher" type="button" aria-label="Open chat with Quasar" aria-expanded="false" aria-controls="quasar-panel">
+      <span class="quasar-launcher-orb" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="quasar-launcher-label">Ask Quasar</span>
+      <span class="quasar-launcher-status" aria-hidden="true"></span>
+    </button>
+
+    <section class="quasar-panel" id="quasar-panel" role="dialog" aria-modal="false" aria-labelledby="quasar-title" aria-hidden="true">
+      <header class="quasar-header">
+        <div class="quasar-identity">
+          <div class="quasar-avatar" aria-hidden="true"><span>Q</span><i></i></div>
+          <div>
+            <p class="quasar-kicker">ACE PORTFOLIO AI</p>
+            <h2 id="quasar-title">Quasar <span>AI</span></h2>
+            <p class="quasar-presence"><span></span> Here to help</p>
+          </div>
+        </div>
+        <button class="quasar-close" id="quasar-close" type="button" aria-label="Close chat">&times;</button>
+      </header>
+
+      <div class="quasar-messages" id="quasar-messages" role="log" aria-live="polite" aria-relevant="additions text">
+        <div class="quasar-message quasar-message-assistant">
+          <span class="quasar-message-avatar" aria-hidden="true">Q</span>
+          <div class="quasar-bubble">
+            <p>Hey! I'm Quasar, the AI assistant for this portfolio.</p>
+            <p>Ask me about Ace's projects, web development, or anything you're curious about.</p>
+          </div>
+        </div>
+        <div class="quasar-suggestions" id="quasar-suggestions">
+          <button type="button" data-prompt="What projects has Ace built?">Explore projects</button>
+          <button type="button" data-prompt="What technologies does Ace work with?">Tech stack</button>
+          <button type="button" data-prompt="How can I contact Ace about a website?">Start a project</button>
+        </div>
+      </div>
+
+      <form class="quasar-composer" id="quasar-form">
+        <label class="quasar-sr-only" for="quasar-input">Message Quasar</label>
+        <textarea id="quasar-input" name="message" rows="1" maxlength="1200" placeholder="Message Quasar..." required></textarea>
+        <button id="quasar-send" type="submit" aria-label="Send message">
+          <span aria-hidden="true">&#8593;</span>
+        </button>
+      </form>
+      <p class="quasar-footnote">AI can make mistakes. Don't share private information.</p>
+    </section>
+  </section>
 
   <footer class="site-footer">
     <div class="container footer-content">
